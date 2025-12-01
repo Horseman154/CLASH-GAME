@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Clash Royale Imposter</title>
+<style>
+body { font-family: Arial; text-align: center; margin-top: 40px; }
+#result { font-size: 40px; margin-top: 30px; }
+button { padding: 15px 30px; font-size: 20px; cursor: pointer; margin: 10px; }
+input { padding: 8px; font-size: 18px; margin: 5px; }
+</style>
+</head>
+
+<body>
+
+<h1>Clash Royale Imposter</h1>
+
+<!-- Select number of players -->
+<h3>Number of Players:</h3>
+<input type="number" id="playerCountInput" min="3" max="20" value="3">
+
+<button onclick="setupPlayers()">Set Players</button>
+
+<div id="playerNames"></div>
+
+<div id="gameArea" style="display:none;">
+<h2 id="turnText"></h2>
+<button onclick="showRole()">Show My Role</button>
+<div id="result"></div>
+<button onclick="nextPlayer()">Next Player</button>
+<br><br>
+<button onclick="resetRound()">Reset Round</button>
+</div>
+
+<script>
+const cards = [
+"Hog Rider","P.E.K.K.A","Mega Knight","Wizard","Valkyrie",
+"Giant","Skeleton Army","Baby Dragon","Miner","Prince",
+"Dark Prince","Balloon","Electro Wizard","Inferno Dragon",
+"Graveyard","Goblins","Skeletons","Ice Spirit","Fire Spirits",
+"Night Witch","Bowler","Barbarians","Elite Barbarians",
+"Royal Giant","Fisherman","Ice Golem","Cannon Cart",
+"Electro Dragon","Bats","Dart Goblin","Musketeer",
+"Royal Ghost","Princess","Goblin Gang","Archers",
+"Wall Breakers","Zappies","Rascals","X-Bow","Tesla",
+"Magic Archer","Elixir Collector","Heal Spirit",
+"Hunter","Monk","Furnace","Lumberjack","Electro Giant",
+"Giant Skeleton",
+
+// SPELLS
+"Fireball","Arrows","Log","Zap","Lightning","Freeze",
+"Poison","Rocket","Tornado","Earthquake","Barbarian Barrel",
+"Clone","Mirror","Snowball","Rage",
+
+// BUILDINGS
+"Cannon","Bomb Tower","Inferno Tower","Goblin Hut"
+];
+
+let numPlayers = 3;
+let playerNamesArr = [];
+let imposterIndex = -1;
+let roundCard = "";
+let currentPlayer = 0;
+
+function setupPlayers() {
+numPlayers = parseInt(document.getElementById("playerCountInput").value);
+
+let html = "<h3>Enter Player Names:</h3>";
+playerNamesArr = [];
+
+for (let i = 0; i < numPlayers; i++) {
+html += `<input id="p${i}" placeholder="Player ${i+1} name"><br>`;
+}
+
+html += `<button onclick="startRound()">Start Round</button>`;
+document.getElementById("playerNames").innerHTML = html;
+}
+
+function startRound() {
+// get players' names
+playerNamesArr = [];
+for (let i = 0; i < numPlayers; i++) {
+let name = document.getElementById("p"+i).value || ("Player " + (i+1));
+playerNamesArr.push(name);
+}
+
+// choose random imposter and card
+imposterIndex = Math.floor(Math.random() * numPlayers);
+roundCard = cards[Math.floor(Math.random() * cards.length)];
+currentPlayer = 0;
+
+document.getElementById("gameArea").style.display = "block";
+document.getElementById("turnText").innerText =
+playerNamesArr[currentPlayer] + ", press the button to see your role.";
+
+document.getElementById("result").innerText = "";
+}
+
+function showRole() {
+let output = "";
+
+if (currentPlayer === imposterIndex) {
+output = "IMPOSTER";
+} else {
+output = roundCard;
+}
+
+document.getElementById("result").innerText = output;
+}
+
+function nextPlayer() {
+document.getElementById("result").innerText = ""; // hide previous role
+
+currentPlayer++;
+
+if (currentPlayer >= numPlayers) {
+document.getElementById("turnText").innerText =
+"All players finished! Start discussing!";
+} else {
+document.getElementById("turnText").innerText =
+playerNamesArr[currentPlayer] + ", press the button to see your role.";
+}
+}
+
+function resetRound() {
+document.getElementById("result").innerText = "New Round Started!";
+startRound();
+}
+</script>
+
+</body>
+</html>
